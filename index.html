@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Instagram Tracker</title>
+<style>
+:root{color-scheme:dark;--bg:#0b0b12;--panel:#151522;--muted:#a5a5b8;--line:#29293a;--pink:#e84b91;--purple:#8b5cf6}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 85% 0,#30204a 0,transparent 35%),var(--bg);color:#f7f5fb;font:15px system-ui, sans-serif}
+main{max-width:1000px;margin:auto;padding:28px 18px 60px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{font-size:20px;font-weight:800;letter-spacing:.3px}.logo span{background:linear-gradient(90deg,var(--pink),var(--purple));background-clip:text;color:transparent}
+.tag{color:#d8c8ff;border:1px solid #554078;border-radius:99px;padding:6px 11px;font-size:12px}
+h1{font-size:clamp(28px,5vw,42px);margin:35px 0 8px}p{color:var(--muted);line-height:1.55}.panel{background:#151522eF;border:1px solid var(--line);border-radius:18px;padding:20px;margin-top:18px;box-shadow:0 12px 35px #0003}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}.field{width:100%;background:#0d0d16;border:1px solid #37374b;border-radius:11px;padding:13px;color:white;font:inherit}
+button,.filebtn{background:linear-gradient(100deg,var(--pink),var(--purple));border:0;border-radius:11px;color:white;font-weight:700;padding:12px 16px;cursor:pointer}
+button.secondary{background:#242438;border:1px solid #3c3c52}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.tabs button{background:#202033}.tabs button.active{background:linear-gradient(100deg,var(--pink),var(--purple))}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.stat{background:#10101a;border:1px solid var(--line);padding:16px;border-radius:14px}.num{font-size:28px;font-weight:800}.small{font-size:12px;color:var(--muted)}
+.notice{border-left:3px solid #f0b44d;padding:10px 13px;background:#282116;border-radius:8px;color:#f6dfb4;font-size:13px;line-height:1.5}
+.list{display:grid;gap:8px;max-height:420px;overflow:auto}.person{padding:10px 12px;background:#10101a;border:1px solid var(--line);border-radius:10px;display:flex;justify-content:space-between;gap:10px}
+.person a{color:#e7a5ff;text-decoration:none}.hidden{display:none}.muted{color:var(--muted)}footer{margin-top:24px;color:#88889a;font-size:12px}
+label{display:block;font-size:13px;color:#c9c7d7;margin:12px 0 7px}input[type=file]{max-width:100%;color:#bbb}code{color:#f0a8d1}
+</style></head>
+<body><main>
+<div class="top"><div class="logo">◎ <span>INSTAGRAM TRACKER</span></div><div class="tag">PAINEL LOCAL • PRIVACIDADE</div></div>
+<h1>Entenda suas conexões.</h1><p>Importe arquivos oficiais de dados do Instagram para organizar listas e comparar mudanças entre exportações. Nada é enviado a um servidor: os dados ficam neste navegador.</p>
+<div class="panel">
+ <label for="username">Perfil de referência</label>
+ <div class="row"><input class="field" id="username" value="kaua_fischer1" placeholder="nome de usuário"><button id="saveProfile">Salvar perfil</button></div>
+ <p class="small">O nome é apenas um rótulo. O app não consulta nem acessa a conta automaticamente.</p>
+</div>
+<div class="panel">
+ <h2>1. Importar dados exportados</h2>
+ <p>Na Central de Contas do Instagram, solicite <b>Baixar suas informações</b> → escolha seguidores/seguindo e, se disponível, curtidas. Extraia o ZIP e selecione os arquivos JSON correspondentes.</p>
+ <div class="row">
+  <div><label>Seguidores — <code>followers_1.json</code></label><input type="file" id="followers" accept=".json,application/json"></div>
+  <div><label>Seguindo — <code>following.json</code></label><input type="file" id="following" accept=".json,application/json"></div>
+  <div><label>Curtidas — <code>liked_posts.json</code> (se exportado)</label><input type="file" id="likes" accept=".json,application/json"></div>
+ </div>
+ <div class="row" style="margin-top:16px"><button id="import">Ler arquivos selecionados</button><button class="secondary" id="snapshot">Salvar comparação</button></div>
+ <p id="status" class="small" aria-live="polite">Nenhum arquivo importado ainda.</p>
+</div>
+<div class="panel">
+ <div class="stats">
+  <div class="stat"><div class="small">Seguidores importados</div><div class="num" id="followersCount">—</div></div>
+  <div class="stat"><div class="small">Seguindo importados</div><div class="num" id="followingCount">—</div></div>
+  <div class="stat"><div class="small">Curtidas importadas</div><div class="num" id="likesCount">—</div></div>
+  <div class="stat"><div class="small">Última importação</div><div class="num" style="font-size:17px" id="updated">—</div></div>
+ </div>
+ <div class="tabs">
+  <button class="active" data-tab="followers">Seguidores</button><button data-tab="following">Seguindo</button><button data-tab="likes">Curtidas</button><button data-tab="changes">Mudanças</button>
+ </div>
+ <div id="followers" class="tabcontent"><div class="list" id="followersList"><p class="muted">Importe followers_1.json para ver a lista.</p></div></div>
+ <div id="following" class="tabcontent hidden"><div class="list" id="followingList"><p class="muted">Importe following.json para ver a lista.</p></div></div>
+ <div id="likes" class="tabcontent hidden"><div class="list" id="likesList"><p class="muted">Importe o arquivo de curtidas da sua própria conta, se disponível.</p></div></div>
+ <div id="changes" class="tabcontent hidden"><div id="changesList" class="muted">Salve uma comparação após importar os dados. Na próxima exportação, importe novamente e compare.</div></div>
+</div>
+<div class="panel">
+ <h2>O que este projeto consegue fazer</h2>
+ <ul class="muted"><li>Exibir seguidores e seguindo presentes nos arquivos exportados.</li><li>Organizar registros de curtidas incluídos na exportação da conta autorizada.</li><li>Comparar duas exportações para identificar novas entradas e saídas nas listas.</li><li>Exportar os dados importados em CSV.</li></ul>
+ <div class="notice"><b>Limite do Instagram:</b> a API oficial não fornece a lista completa de seguidores/seguidos de qualquer perfil nem revela todas as curtidas feitas por outra pessoa. Para consultar os dados de um perfil, o titular precisa fornecer uma exportação própria ou autorizar um acesso oficial compatível. Não informe sua senha a ferramentas de terceiros.</div>
+ <button class="secondary" id="export" style="margin-top:14px">Exportar listas em CSV</button>
+</div>
+<footer>Instagram Tracker • protótipo local. Os dados permanecem no armazenamento deste navegador. Limpar os dados do site pode apagar as informações salvas.</footer>
+</main>
+<script>
+const state={followers:[],following:[],likes:[],previous:null};
+const $=id=>document.getElementById(id);
+function usernameFromItem(x){
+ if(typeof x==="string") return x;
+ if(!x||typeof x!=="object") return "";
+ if(x.title) return x.title;
+ const s=x.string_list_data;
+ if(Array.isArray(s)&&s[0]?.value) return s[0].value;
+ return x.username||x.value||x.href||"";
+}
+function extract(data,kind){
+ let arr=Array.isArray(data)?data:[];
+ if(kind==="following"&&Array.isArray(data.relationships_following))arr=data.relationships_following;
+ if(kind==="likes"){
+   if(Array.isArray(data.likes_media_likes))arr=data.likes_media_likes;
+   else if(Array.isArray(data.liked_posts))arr=data.liked_posts;
+ }
+ return [...new Set(arr.map(usernameFromItem).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+}
+async function readFile(id,kind){
+ const f=$(id).files[0]; if(!f)return null;
+ const data=JSON.parse(await f.text());return extract(data,kind);
+}
+function renderList(id,arr,kind){
+ const el=$(id);el.innerHTML="";
+ if(!arr.length){el.innerHTML='<p class="muted">Nenhum registro importado neste arquivo.</p>';return;}
+ arr.forEach(v=>{const d=document.createElement("div");d.className="person";
+ const left=document.createElement("span");left.textContent=v;
+ const a=document.createElement("a");a.target="_blank";a.rel="noopener";a.href=kind==="likes"?(v.startsWith("http")?v:"#"):"https://www.instagram.com/"+encodeURIComponent(v.replace("@",""))+"/";
+ a.textContent=kind==="likes"?"Abrir link":"Ver perfil";if(a.href.endsWith("#"))a.textContent="Link indisponível";
+ d.append(left,a);el.append(d);});
+}
+function update(){
+ $("followersCount").textContent=state.followers.length||"0";
+ $("followingCount").textContent=state.following.length||"0";
+ $("likesCount").textContent=state.likes.length||"0";
+ $("updated").textContent=new Date().toLocaleDateString("pt-BR");
+ renderList("followersList",state.followers,"followers");
+ renderList("followingList",state.following,"following");
+ renderList("likesList",state.likes,"likes");
+}
+$("saveProfile").onclick=()=>{localStorage.setItem("igt_username",$("username").value.trim().replace(/^@/,""));$("status").textContent="Perfil de referência salvo neste navegador.";};
+$("username").value=localStorage.getItem("igt_username")||"kaua_fischer1";
+$("import").onclick=async()=>{
+ try{
+  const f=await readFile("followers","followers"),g=await readFile("following","following"),l=await readFile("likes","likes");
+  if(f)state.followers=f;if(g)state.following=g;if(l)state.likes=l;
+  if(!f&&!g&&!l){$("status").textContent="Selecione pelo menos um arquivo JSON.";return;}
+  update();$("status").textContent="Importação concluída. Foram carregados apenas os arquivos selecionados.";
+ }catch(e){$("status").textContent="Não foi possível ler o JSON. Confira se selecionou o arquivo correto da exportação do Instagram.";console.error(e);}
+};
+$("snapshot").onclick=()=>{
+ const current={followers:state.followers,following:state.following,date:new Date().toISOString()};
+ const old=JSON.parse(localStorage.getItem("igt_snapshot")||"null");
+ state.previous=old;localStorage.setItem("igt_snapshot",JSON.stringify(current));
+ const box=$("changesList");
+ if(!old){box.textContent="Primeira comparação salva. Depois de uma nova exportação, importe os arquivos e clique em Salvar comparação novamente para ver as diferenças.";return;}
+ const diff=(a,b)=>({added:b.filter(x=>!a.includes(x)),removed:a.filter(x=>!b.includes(x))});
+ const f=diff(old.followers||[],current.followers||[]),g=diff(old.following||[],current.following||[]);
+ box.innerHTML="";
+ function section(title,items){const h=document.createElement("h3");h.textContent=title;box.append(h);if(!items.length){const p=document.createElement("p");p.textContent="Nenhuma mudança.";box.append(p);}items.forEach(x=>{const p=document.createElement("p");p.textContent=x;box.append(p);});}
+ section("Novos seguidores",f.added);section("Deixaram de seguir",f.removed);section("Começou a seguir",g.added);section("Deixou de seguir",g.removed);
+};
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{
+ document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("active",x===b));
+ document.querySelectorAll(".tabcontent").forEach(x=>x.classList.toggle("hidden",x.id!==b.dataset.tab));
+});
+$("export").onclick=()=>{
+ const rows=[["tipo","usuario_ou_link"],...state.followers.map(x=>["seguidor",x]),...state.following.map(x=>["seguindo",x]),...state.likes.map(x=>["curtida",x])];
+ const csv=rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(",")).join("\n");
+ const url=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}));
+ const a=document.createElement("a");a.href=url;a.download="instagram-tracker.csv";a.click();URL.revokeObjectURL(url);
+};
+</script></body></html>
